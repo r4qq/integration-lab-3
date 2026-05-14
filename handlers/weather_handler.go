@@ -10,7 +10,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func GetForecast(c *gin.Context) {
+func fetchWeatherData() (*models.ForecastModel, error) {
 	apiUrl := "https://api.open-meteo.com/v1/forecast"
 
 	params := url.Values{}
@@ -18,54 +18,49 @@ func GetForecast(c *gin.Context) {
 	params.Add("longitude", "13.41")
 	params.Add("hourly", "temperature_2m")
 	params.Add("forecast_days", "1")
-	params.Add("timzeone", "GMT")
+	params.Add("timezeone", "GMT")
 
 	fullUrl := fmt.Sprintf("%s?%s", apiUrl, params.Encode())
 
 	resp, err := http.Get(fullUrl)
 	if err != nil {
 		fmt.Printf("err: %s", err)
-		return
+		return nil, err
 	}
 
 	defer resp.Body.Close()
 
 	var resData models.ForecastModel
-	json.NewDecoder(resp.Body).Decode(&resData)
+	if err := json.NewDecoder(resp.Body).Decode(&resData); err != nil {
+		return nil, err
+	}
 
-	c.JSON(http.StatusOK, resData)
+	return &resData, err
+}
+
+func GetForecast(c *gin.Context) {
+	resp, err := fetchWeatherData()
+	if err != nil {
+		fmt.Printf("err: %s", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, resp)
 }
 
 func GetAverageTemp(c *gin.Context) {
-	apiUrl := "https://api.open-meteo.com/v1/forecast"
-
-	params := url.Values{}
-	params.Add("latitude", "52.52")
-	params.Add("longitude", "13.41")
-	params.Add("hourly", "temperature_2m")
-	params.Add("forecast_days", "1")
-	params.Add("timzeone", "GMT")
-
-	fullUrl := fmt.Sprintf("%s?%s", apiUrl, params.Encode())
-
-	resp, err := http.Get(fullUrl)
+	resp, err := fetchWeatherData()
 	if err != nil {
-		fmt.Printf("err: %s", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 
-	defer resp.Body.Close()
-
-	var resData models.ForecastModel
-	json.NewDecoder(resp.Body).Decode(&resData)
-
 	sum := 0.0
-
-	for _, val := range resData.Hourly.Temperature2m {
+	for _, val := range resp.Hourly.Temperature2m {
 		sum += val
 	}
-
-	avg := sum / float64(len(resData.Hourly.Temperature2m))
+	avg := sum / float64(len(resp.Hourly.Temperature2m))
 
 	tempRes := models.AverageTemp{
 		Temperature: avg,
