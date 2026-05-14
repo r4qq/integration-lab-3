@@ -1,5 +1,9 @@
 package models
 
+type AverageTemp struct {
+	Temperature float64 `json:"temperature"`
+}
+
 type ForecastParams struct {
 	Latitude     float64 `json:"latitude"`
 	Longitude    float64 `json:"longitude"`

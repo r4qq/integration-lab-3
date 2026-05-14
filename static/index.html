@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>isi-lab-3</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div id="weather-report">
+        <h1>Prognoza pogody</h1>
+        <p>Aktualana temperatura: <span id="avg-temp">ładowanie...</span></p>
+        <canvas id="temp-chart"></canvas>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('temp-chart')
+        fetch('/forecast')
+            .then(res => res.json())
+            .then(data => {
+                var tempDisp = document.getElementById('avg-temp');
+                const temps = data.hourly.temperature_2m;
+                if (temps === 0){
+                    tempDisp.innerText = "Erro";
+                    return;
+                }
+                tempDisp.innerText = data.hourly.temperature_2m[0]
+                console.log(Date.now())
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.hourly.time,
+                    datasets: [{
+                        label: 'temperatura *C',
+                        data: data.hourly.temperature_2m,
+                        borderColor: 'rgb(75, 192, 192)',
+                    }]
+                }
+            });
+        });
+    </script>
+</body>
+</html>
