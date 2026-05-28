@@ -11,6 +11,7 @@ func main() {
 	router := gin.Default()
 	router.StaticFile("/", "./static/index.html")
 	router.GET("/forecast", handlers.GetForecast)
-	router.GET("forecast/average", handlers.GetAverageTemp)
+	router.GET("/forecast/average", handlers.GetAverageTemp)
+	router.GET("/posts", handlers.GetPostsAndUsers)
 	router.Run("localhost:8000")
 }
