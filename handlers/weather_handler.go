@@ -38,21 +38,21 @@ func fetchWeatherData() (*models.ForecastModel, error) {
 	return &resData, err
 }
 
-func GetForecast(c *gin.Context) {
+func GetForecast(ctx *gin.Context) {
 	resp, err := fetchWeatherData()
 	if err != nil {
 		fmt.Printf("err: %s", err)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 
-	c.JSON(http.StatusOK, resp)
+	ctx.JSON(http.StatusOK, resp)
 }
 
-func GetAverageTemp(c *gin.Context) {
+func GetAverageTemp(ctx *gin.Context) {
 	resp, err := fetchWeatherData()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -66,5 +66,5 @@ func GetAverageTemp(c *gin.Context) {
 		Temperature: avg,
 	}
 
-	c.JSON(http.StatusOK, tempRes)
+	ctx.JSON(http.StatusOK, tempRes)
 }
