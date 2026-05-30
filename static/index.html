@@ -12,8 +12,8 @@
         <p>Aktualana temperatura: <span id="avg-temp">ładowanie...</span></p>
         <canvas id="temp-chart"></canvas>
     </div>
-    <div id="posts-list">
-        ładowanie postów...
+    <div id="data-list">
+        ładowanie danych...
     </div>
 
     <script>
@@ -45,8 +45,8 @@
             
         }
 
-        function getPosts() {
-            postDisp = document.getElementById('posts-list')
+        function getPostsData() {
+            dataList = document.getElementById('data-list')
             fetch('/posts')
                 .then(res => { 
                     return res.json()
@@ -54,24 +54,28 @@
                 .then(data => {
                     console.log(data)
                     if (data.length === 0) {
-                        postDisp.innerHTML = "error"
+                        dataList.innerHTML = "error"
                         return
                     }
-                    postDisp.innerText = ""
+                    data.innerText = ""
                     
-                    data.forEach(post => {
-                        const postDiv = document.createElement("div")
-                        postDiv.innerHTML = `
-                            <div class="post-author">${post.username}</div>
-                            <p class="post-body">${post.body}</p>
-                            `
-                        postDisp.append(postDiv)
-                    })
-                })
-                
+                   dataList.innerHTML = `
+                   <table>
+                        <tr>
+                            <th>Użytkownik</th>
+                            <th>Ilość postów</th>
+                            ${data.map(user => `
+                                <tr>
+                                    <td>${user.userName}</td>
+                                    <td>${user.amount}</td>
+                                </tr>
+                            `).join(' ')}
+                        </tr>
+                   </table>
+                `})      
         }
         getWeather()
-        getPosts()
+        getPostsData()
 
     </script>
 </body>

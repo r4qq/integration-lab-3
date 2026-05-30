@@ -10,7 +10,7 @@ type PostData struct {
 	Body   string `json:"body"`
 }
 
-type PostWithUser struct {
-	UserName string `json:"username"`
-	Body     string `json:"body"`
+type UserPostCount struct {
+	UserName string `json:"userName"`
+	Amount   int    `json:"amount"`
 }
