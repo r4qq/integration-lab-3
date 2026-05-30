@@ -28,8 +28,8 @@ func getUsers() ([]models.UserInfo, error) {
 	return users, nil
 }
 
-func getTenPosts() ([]models.PostData, error) {
-	resp, err := http.Get("https://jsonplaceholder.typicode.com/posts?_limit=10")
+func getPosts() ([]models.PostData, error) {
+	resp, err := http.Get("https://jsonplaceholder.typicode.com/posts")
 	if err != nil {
 		return nil, err
 	}
@@ -51,34 +51,33 @@ func getTenPosts() ([]models.PostData, error) {
 func GetPostsAndUsers(ctx *gin.Context) {
 	users, err := getUsers()
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch users", "details": err.Error()})
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 
-	posts, err := getTenPosts()
+	posts, err := getPosts()
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch posts", "details": err.Error()})
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 
-	userMap := make(map[int]models.UserInfo)
-	for _, u := range users {
-		userMap[u.ID] = u
+	// mapa. klucz - userID, wartość - liczba postów
+	postCount := make(map[int]int)
+	for _, p := range posts {
+		postCount[p.UserID]++
 	}
 
-	response := make([]models.PostWithUser, 0, len(posts))
-	for _, p := range posts {
-		author, exists := userMap[p.UserID]
-		if !exists {
-			author = models.UserInfo{UserName: "unknown"}
+	response := make([]models.UserPostCount, 0, len(posts))
+	for _, u := range users {
+
+		count := postCount[u.ID]
+
+		userData := models.UserPostCount{
+			UserName: u.UserName,
+			Amount:   count,
 		}
 
-		postUser := models.PostWithUser{
-			UserName: author.UserName,
-			Body:     p.Body,
-		}
-
-		response = append(response, postUser)
+		response = append(response, userData)
 	}
 
 	ctx.JSON(http.StatusOK, response)
